@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Переводчик</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="file-warning" class="file-warning" hidden>
+    <div class="file-warning-card">
+      <h1>Откройте через локальный сервер</h1>
+      <p>Страница открыта как <code>file://</code>. Во встроенном просмотре браузер блокирует такие страницы и API-запросы.</p>
+      <p><strong>Способ 1.</strong> Дважды кликните <code>start.bat</code> в папке проекта.</p>
+      <p><strong>Способ 2.</strong> В терминале:</p>
+      <pre class="file-warning-code">cd C:\project2
+npx --yes serve . -p 3456</pre>
+      <p>Затем откройте <a href="http://localhost:3456">http://localhost:3456</a> в обычном браузере (Chrome, Edge).</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo" aria-label="Переводчик">
+          <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+            <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+          <span class="logo-text">Переводчик</span>
+        </div>
+        <nav class="tabs" aria-label="Режимы перевода">
+          <button type="button" class="tab active" aria-current="page">Текст</button>
+          <button type="button" class="tab" disabled>Картинки</button>
+          <button type="button" class="tab" disabled>Сайты</button>
+          <button type="button" class="tab" disabled>Документы</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="translator-card">
+        <div class="lang-bar">
+          <select id="source-lang" class="lang-select lang-bar__source" aria-label="Исходный язык">
+            <option value="auto">Определить автоматически</option>
+          </select>
+
+          <button type="button" id="btn-swap" class="btn-swap lang-bar__swap" aria-label="Поменять языки местами">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path fill="currentColor" d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+            </svg>
+          </button>
+
+          <select id="target-lang" class="lang-select lang-bar__target" aria-label="Язык перевода"></select>
+
+          <span id="detected-label" class="detected-label lang-bar__detected" hidden></span>
+        </div>
+
+        <div class="tone-bar">
+          <label for="tone-select" class="tone-label">Тон перевода</label>
+          <select id="tone-select" class="tone-select" aria-label="Тон перевода"></select>
+          <span id="tone-hint" class="tone-hint"></span>
+        </div>
+
+        <div class="translator">
+          <section class="panel panel-source">
+            <div class="panel-toolbar">
+              <button type="button" id="btn-clear" class="toolbar-btn" title="Очистить" aria-label="Очистить">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+              </button>
+            </div>
+            <textarea
+              id="source-text"
+              class="panel-textarea"
+              placeholder="Введите текст"
+              spellcheck="true"
+              rows="8"
+            ></textarea>
+            <div class="panel-footer">
+              <span id="char-count" class="char-count">0</span>
+              <button type="button" id="btn-translate" class="btn-translate">Перевести</button>
+            </div>
+          </section>
+
+          <div class="panel-divider" aria-hidden="true"></div>
+
+          <section class="panel panel-target">
+            <div class="panel-toolbar">
+              <button type="button" id="btn-copy" class="toolbar-btn" title="Копировать" aria-label="Копировать перевод" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                </svg>
+              </button>
+              <button type="button" id="btn-speak" class="toolbar-btn" title="Озвучить" aria-label="Озвучить перевод" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+              </button>
+            </div>
+            <div id="target-text" class="panel-output" aria-live="polite" aria-atomic="true"></div>
+            <div id="target-status" class="panel-status" hidden>
+              <span class="loader" aria-hidden="true"></span>
+              <span id="status-text">Переводим…</span>
+            </div>
+            <div id="target-error" class="panel-error" hidden role="alert"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("file-warning").hidden = false;
+      document.querySelector(".app").style.display = "none";
+    }
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/languages.js"></script>
+  <script src="js/tones.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
